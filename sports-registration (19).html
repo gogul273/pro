@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>College Sports Registration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0b0d11;
+      --panel:    #13161d;
+      --accent:   #e8ff47;
+      --red:      #ff5c3b;
+      --border:   rgba(255,255,255,0.08);
+      --text:     #f0f0ec;
+      --muted:    #6b6e78;
+      --input-bg: #1b1e27;
+      --radius:   10px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 2rem 1rem;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 70% 0%, rgba(232,255,71,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 10% 100%, rgba(255,92,59,0.07) 0%, transparent 55%);
+    }
+
+    .wrapper { width: 100%; max-width: 560px; }
+
+    /* Header */
+    .header { margin-bottom: 2rem; }
+    .tag {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+      border: 1px solid rgba(232,255,71,0.3); border-radius: 999px;
+      padding: 4px 12px; margin-bottom: 1rem;
+    }
+    .header h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.6rem,8vw,4rem); line-height: 0.95; letter-spacing: 0.02em;
+    }
+    .header h1 span { color: var(--accent); }
+    .header p { margin-top: 0.75rem; font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* Card */
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 2rem; position: relative; overflow: hidden;
+    }
+    .card::before {
+      content: ''; position: absolute; top: 0; right: 0; width: 120px; height: 120px;
+      background: radial-gradient(circle at top right, rgba(232,255,71,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Form */
+    .field { margin-bottom: 1.25rem; }
+    label {
+      display: block; font-size: 12px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    input[type="text"], select {
+      width: 100%; background: var(--input-bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px 14px;
+      font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--text);
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none; -webkit-appearance: none;
+    }
+    input:focus, select:focus {
+      border-color: rgba(232,255,71,0.5); box-shadow: 0 0 0 3px rgba(232,255,71,0.08);
+    }
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: ''; position: absolute; right: 14px; top: 50%;
+      transform: translateY(-50%); width: 0; height: 0;
+      border-left: 5px solid transparent; border-right: 5px solid transparent;
+      border-top: 6px solid var(--muted); pointer-events: none;
+    }
+    select option { background: #1b1e27; }
+    .field.error input, .field.error select { border-color: var(--red); }
+    .err-msg { display: none; font-size: 12px; color: var(--red); margin-top: 5px; }
+    .field.error .err-msg { display: block; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+
+    .btn-submit {
+      width: 100%; margin-top: 0.5rem; padding: 14px 20px;
+      background: var(--accent); color: #0b0d11;
+      font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700;
+      letter-spacing: 0.04em; border: none; border-radius: var(--radius);
+      cursor: pointer; transition: transform 0.15s, opacity 0.15s, box-shadow 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-submit:hover { opacity: 0.9; box-shadow: 0 8px 24px rgba(232,255,71,0.2); }
+    .btn-submit:active { transform: scale(0.98); }
+
+    /* ═══ GPay Screen ═══ */
+    .gpay-screen { display: none; flex-direction: column; animation: fadeIn 0.35s ease; }
+    .gpay-screen.show { display: flex; }
+
+    .gpay-bar {
+      display: flex; align-items: center; gap: 8px;
+      padding-bottom: 1.2rem; border-bottom: 1px solid var(--border); margin-bottom: 1.4rem;
+    }
+    .g-logo { display: flex; align-items: center; font-size: 21px; font-weight: 700; letter-spacing: -0.5px; }
+    .g-logo .ga { color: #4285F4; }
+    .g-logo .gb { color: #EA4335; }
+    .g-logo .gc { color: #FBBC05; }
+    .g-logo .gd { color: #34A853; }
+    .g-logo .ge { color: #4285F4; }
+    .g-logo .gf { color: #4285F4; }
+    .g-pay-word { font-size: 21px; font-weight: 700; color: #d0d0d0; margin-left: 2px; }
+    .secure-badge {
+      margin-left: auto; font-size: 11px; color: var(--muted);
+      background: rgba(52,168,83,0.1); border: 1px solid rgba(52,168,83,0.2);
+      border-radius: 999px; padding: 3px 10px; display: flex; align-items: center; gap: 4px;
+    }
+    .secure-dot { width: 6px; height: 6px; border-radius: 50%; background: #34a853; }
+
+    .merchant-card {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.1rem 1.4rem;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .merchant-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+    .merchant-upi  { font-size: 12px; color: var(--muted); }
+    .merchant-amt  { font-size: 28px; font-weight: 700; color: var(--accent); font-family: 'Bebas Neue', sans-serif; }
+
+    .qr-block {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 10px; padding: 0.5rem 0 0.75rem;
+    }
+    .qr-lbl { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+    .qr-frame { background: #fff; border-radius: 12px; padding: 10px; display: inline-flex; }
+    .qr-note { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.55; }
+
+    .or-line {
+      display: flex; align-items: center; gap: 10px;
+      margin: 1.2rem 0 1rem; font-size: 12px; color: var(--muted);
+    }
+    .or-line::before, .or-line::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .btn-gpay {
+      width: 100%; padding: 13px 20px; background: #1a73e8; border: none;
+      border-radius: var(--radius); color: #fff;
+      font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      gap: 10px; transition: opacity 0.15s, transform 0.15s; text-decoration: none;
+      margin-bottom: 10px;
+    }
+    .btn-gpay:hover { opacity: 0.9; }
+    .btn-gpay:active { transform: scale(0.98); }
+    .gpay-icon-circle {
+      width: 26px; height: 26px; border-radius: 50%; background: #fff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .gpay-waiting {
+      display: none; flex-direction: column; align-items: center;
+      gap: 12px; padding: 1.4rem 0; text-align: center;
+    }
+    .gpay-waiting.show { display: flex; }
+    .spinner {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 3px solid rgba(26,115,232,0.18); border-top-color: #1a73e8;
+      animation: spin 0.85s linear infinite;
+    }
+    .gpay-waiting p    { font-size: 14px; color: var(--text); font-weight: 500; }
+    .gpay-waiting small{ font-size: 12px; color: var(--muted); }
+
+    .btn-paid {
+      width: 100%; padding: 12px 20px; border-radius: var(--radius);
+      border: 1px solid rgba(52,168,83,0.35); background: rgba(52,168,83,0.08);
+      color: #34a853; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      gap: 8px; transition: background 0.2s; margin-top: 6px;
+    }
+    .btn-paid:hover { background: rgba(52,168,83,0.16); }
+
+    .gpay-back {
+      text-align: center; margin-top: 12px; font-size: 13px; color: var(--muted);
+      cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+    }
+    .gpay-back:hover { color: var(--text); }
+
+    /* ═══ Thank You Receipt ═══ */
+    .thankyou { display: none; flex-direction: column; animation: fadeIn 0.4s ease; }
+    .thankyou.show { display: flex; }
+
+    .ty-hero {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; padding: 1.4rem 0 1.2rem;
+      border-bottom: 1px dashed rgba(255,255,255,0.1); margin-bottom: 1.2rem;
+    }
+    .checkmark {
+      width: 62px; height: 62px; border-radius: 50%;
+      background: rgba(52,168,83,0.12); border: 2px solid #34a853;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem; animation: pop 0.45s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .checkmark svg { width: 28px; height: 28px; }
+    .ty-hero h2 {
+      font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem;
+      letter-spacing: 0.05em; color: var(--accent); margin-bottom: 4px;
+    }
+    .ty-hero p { font-size: 13px; color: var(--muted); }
+
+    /* Paid via GPay row */
+    .paid-via-row {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 14px; border-radius: var(--radius); margin-bottom: 1.1rem;
+      background: rgba(26,115,232,0.07); border: 1px solid rgba(26,115,232,0.18);
+      font-size: 13px;
+    }
+    .paid-via-row .lbl { font-size: 12px; color: var(--muted); }
+    .pv-logo { display: flex; align-items: center; font-size: 14px; font-weight: 700; }
+    .pv-logo .ga { color: #4285F4; } .pv-logo .gb { color: #EA4335; }
+    .pv-logo .gc { color: #FBBC05; } .pv-logo .gd { color: #34A853; }
+    .pv-logo .ge { color: #4285F4; } .pv-logo .gf { color: #4285F4; }
+    .pv-logo .py { color: #d0d0d0; }
+    .paid-via-row .via-detail { font-size: 12px; color: var(--muted); }
+
+    .section-lbl {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+    }
+    .section-lbl::before, .section-lbl::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .r-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .r-row:last-of-type { border-bottom: none; }
+    .r-key { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .r-val { font-size: 14px; font-weight: 600; color: var(--text); text-align: right; max-width: 58%; }
+
+    .r-total {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; padding: 11px 14px;
+      background: rgba(52,168,83,0.07); border: 1px solid rgba(52,168,83,0.2);
+      border-radius: var(--radius);
+    }
+    .r-total .r-key { color: #34a853; font-size: 13px; }
+    .r-total .r-val { color: #34a853; font-size: 18px; font-weight: 700; }
+
+    .txn-row {
+      margin-top: 12px; padding: 8px 12px; background: var(--input-bg);
+      border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center;
+    }
+    .txn-row span { font-size: 11px; color: var(--muted); }
+    .txn-row code { font-size: 12px; color: var(--text); font-family: monospace; letter-spacing: 0.05em; }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 14px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(52,168,83,0.1); border: 1px solid rgba(52,168,83,0.25);
+      font-size: 12px; font-weight: 600; color: #34a853; align-self: center;
+    }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: #34a853; animation: pulse 1.5s infinite; }
+
+    .ty-btns { display: flex; gap: 10px; margin-top: 1.5rem; }
+    .btn-reset {
+      flex: 1; padding: 11px 16px; background: transparent;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px;
+      cursor: pointer; transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-reset:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); }
+    .btn-print {
+      flex: 1; padding: 11px 16px; background: var(--accent); border: none;
+      border-radius: var(--radius); color: #0b0d11;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: opacity 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-print:hover { opacity: 0.88; }
+
+    /* Animations */
+    @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes pop    { from { transform:scale(0.5); opacity:0; }        to { transform:scale(1); opacity:1; } }
+    @keyframes spin   { to { transform: rotate(360deg); } }
+    @keyframes pulse  { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.5; transform:scale(1.4); } }
+
+    .field { animation: fadeIn 0.35s ease both; }
+    .field:nth-child(1){ animation-delay:0.05s }
+    .field:nth-child(2){ animation-delay:0.10s }
+    .field:nth-child(3){ animation-delay:0.15s }
+    .field:nth-child(4){ animation-delay:0.20s }
+    .field:nth-child(5){ animation-delay:0.25s }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="header">
+    <span class="tag">&#9654; Open Registrations</span>
+    <h1>College <span>Sports</span><br>Fest 2025</h1>
+    <p>Register below to secure your spot. All fields are required.</p>
+  </div>
+
+  <div class="card">
+
+    <!-- ══ STEP 1: Registration Form ══ -->
+    <form id="reg-form" novalidate>
+
+      <div class="field" id="f-name">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="e.g. Arjun Sharma" autocomplete="name"/>
+        <span class="err-msg">Please enter your full name.</span>
+      </div>
+
+      <div class="field" id="f-college">
+        <label for="college">College Name</label>
+        <input type="text" id="college" placeholder="e.g. PSG College of Technology"/>
+        <span class="err-msg">Please enter your college name.</span>
+      </div>
+
+      <div class="row">
+        <div class="field" id="f-course">
+          <label for="course">Course</label>
+          <div class="select-wrap">
+            <select id="course">
+              <option value="">Select course</option>
+              <option>CSE</option><option>IT</option><option>ECE</option>
+              <option>MECH</option><option>CIVIL</option><option>EEE</option><option>AI/DS</option>
+            </select>
+          </div>
+          <span class="err-msg">Select your course.</span>
+        </div>
+        <div class="field" id="f-game">
+          <label for="game">Choose Game</label>
+          <div class="select-wrap">
+            <select id="game">
+              <option value="">Select game</option>
+              <option>Cricket</option><option>Football</option>
+              <option>Volleyball</option><option>Chess</option><option>Badminton</option>
+            </select>
+          </div>
+          <span class="err-msg">Select a game.</span>
+        </div>
+      </div>
+
+      <div class="field" id="f-payment">
+        <label for="payment">Payment Method</label>
+        <div class="select-wrap">
+          <select id="payment">
+            <option value="">Select payment</option>
+            <option value="gpay">UPI — Google Pay</option>
+            <option value="card">Card</option>
+            <option value="cash">Cash</option>
+          </select>
+        </div>
+        <span class="err-msg">Select a payment method.</span>
+      </div>
+
+      <button type="submit" class="btn-submit">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 8h12M9 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Proceed to Payment
+      </button>
+    </form>
+
+    <!-- ══ STEP 2: GPay Payment Screen ══ -->
+    <div class="gpay-screen" id="gpay-screen">
+
+      <!-- GPay brand bar -->
+      <div class="gpay-bar">
+        <div class="g-logo">
+          <span class="ga">G</span><span class="gb">o</span><span class="gc">o</span>
+          <span class="gd">g</span><span class="ge">l</span><span class="gf">e</span>
+        </div>
+        <span class="g-pay-word">Pay</span>
+        <div class="secure-badge"><span class="secure-dot"></span> Secure</div>
+      </div>
+
+      <!-- Merchant card -->
+      <div class="merchant-card">
+        <div>
+          <div class="merchant-name">College Sports Fest 2025</div>
+          <div class="merchant-upi">sportsfest@oksbi</div>
+        </div>
+        <div class="merchant-amt" id="gp-amt">₹500</div>
+      </div>
+
+      <!-- QR Code -->
+      <div class="qr-block">
+        <span class="qr-lbl">Scan to pay</span>
+        <div class="qr-frame">
+          <canvas id="qr-canvas" width="160" height="160"></canvas>
+        </div>
+        <span class="qr-note">Scan with GPay, PhonePe, Paytm or any UPI app<br>OR tap the button below to open Google Pay directly</span>
+      </div>
+
+      <div class="or-line">or open app directly</div>
+
+      <!-- Open GPay deep link -->
+      <a id="gpay-link" href="#" style="text-decoration:none; display:block;">
+        <button class="btn-gpay" id="btn-open-gpay">
+          <span class="gpay-icon-circle">
+            <svg width="15" height="15" viewBox="0 0 24 24">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57C21.36 18.1 22.56 15.28 22.56 12.25z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+            </svg>
+          </span>
+          Open Google Pay
+        </button>
+      </a>
+
+      <!-- Waiting spinner -->
+      <div class="gpay-waiting" id="gpay-waiting">
+        <div class="spinner"></div>
+        <p>Waiting for payment...</p>
+        <small>Complete the payment in Google Pay and then tap confirm below</small>
+      </div>
+
+      <!-- Confirm payment done -->
+      <button class="btn-paid" id="btn-paid" onclick="onPaymentDone()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8l4 4 6-7" stroke="#34a853" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Payment Done — Confirm &amp; Continue
+      </button>
+
+      <p class="gpay-back" onclick="goBack()">&#8592; Go back to form</p>
+    </div>
+
+    <!-- ══ STEP 3: Thank You + Payment Receipt ══ -->
+    <div class="thankyou" id="thankyou">
+
+      <div class="ty-hero">
+        <div class="checkmark">
+          <svg viewBox="0 0 30 30" fill="none">
+            <path d="M6 15l7 7 11-13" stroke="#34a853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2>Thank You!</h2>
+        <p>Registration complete. Payment received successfully!</p>
+      </div>
+
+      <!-- Paid via badge -->
+      <div class="paid-via-row" id="paid-via-row">
+        <span class="lbl">Paid via</span>
+        <div class="pv-logo">
+          <span class="ga">G</span><span class="gb">o</span><span class="gc">o</span>
+          <span class="gd">g</span><span class="ge">l</span><span class="gf">e</span>
+          <span class="py">&nbsp;Pay</span>
+        </div>
+        <span class="via-detail" id="via-detail">· UPI · sportsfest@oksbi</span>
+      </div>
+
+      <div class="section-lbl">Payment Receipt</div>
+
+      <div class="r-row"><span class="r-key">Player Name</span><span class="r-val" id="r-name">—</span></div>
+      <div class="r-row"><span class="r-key">College</span><span class="r-val" id="r-college">—</span></div>
+      <div class="r-row"><span class="r-key">Course</span><span class="r-val" id="r-course">—</span></div>
+      <div class="r-row"><span class="r-key">Game Registered</span><span class="r-val" id="r-game">—</span></div>
+      <div class="r-row"><span class="r-key">Date &amp; Time</span><span class="r-val" id="r-date">—</span></div>
+      <div class="r-row"><span class="r-key">Payment Method</span><span class="r-val" id="r-method">—</span></div>
+
+      <div class="r-total">
+        <span class="r-key">Amount Paid</span>
+        <span class="r-val" id="r-amount">₹ 500</span>
+      </div>
+
+      <div class="txn-row">
+        <span>UPI Transaction ID</span>
+        <code id="r-txn">—</code>
+      </div>
+
+      <div class="status-pill">
+        <span class="s-dot"></span>
+        Payment Successful
+      </div>
+
+      <div class="ty-btns">
+        <button class="btn-reset" id="btn-reset">&#8592; New Registration</button>
+        <button class="btn-print" onclick="window.print()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M4 5V2h8v3M4 11H2V7h12v4h-2M4 9h8v5H4z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Print Receipt
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script>
+  const UPI_ID = 'sportsfest@oksbi';
+  const MERCHANT_NAME = 'College Sports Fest 2025';
+  const fees = { Cricket:600, Football:500, Volleyball:450, Chess:300, Badminton:350 };
+
+  let _reg = {};
+
+  function v(id) { return document.getElementById(id).value.trim(); }
+  function genTxn() { return 'T' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,5).toUpperCase(); }
+  function nowStr() {
+    const d = new Date();
+    return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})
+      + '  ' + d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  }
+
+  /* clear field errors */
+  ['name','college','course','game','payment'].forEach(id =>
+    ['input','change'].forEach(ev =>
+      document.getElementById(id).addEventListener(ev, () =>
+        document.getElementById('f-' + id).classList.remove('error'))));
+
+  /* STEP 1 → 2 */
+  document.getElementById('reg-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    let ok = true;
+    ['name','college','course','game','payment'].forEach(id => {
+      if (!v(id)) { document.getElementById('f-' + id).classList.add('error'); ok = false; }
+    });
+    if (!ok) return;
+
+    const game   = v('game');
+    const method = v('payment');
+    const fee    = fees[game] || 500;
+    _reg = { name: v('name'), college: v('college'), course: v('course'), game, method, fee };
+
+    if (method === 'gpay') {
+      /* build UPI deep link */
+      const upiStr = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${fee}&cu=INR&tn=SportsRegistration`;
+      document.getElementById('gpay-link').href = upiStr;
+      document.getElementById('gp-amt').textContent = '₹' + fee.toLocaleString();
+
+      /* generate QR */
+      QRCode.toCanvas(document.getElementById('qr-canvas'), upiStr, {
+        width: 160, margin: 1, color: { dark:'#000000', light:'#ffffff' }
+      });
+
+      /* attach click to open-gpay button to show spinner */
+      document.getElementById('btn-open-gpay').onclick = function() {
+        setTimeout(() => document.getElementById('gpay-waiting').classList.add('show'), 500);
+      };
+
+      document.getElementById('reg-form').style.display = 'none';
+      document.getElementById('gpay-screen').classList.add('show');
+      document.getElementById('gpay-waiting').classList.remove('show');
+
+    } else {
+      /* Card / Cash: skip GPay screen */
+      document.getElementById('paid-via-row').style.display = 'none';
+      showReceipt(method === 'card' ? 'Card Payment' : 'Cash');
+      document.getElementById('reg-form').style.display = 'none';
+      document.getElementById('thankyou').classList.add('show');
+    }
+  });
+
+  /* user taps "Payment Done" */
+  function onPaymentDone() {
+    showReceipt('Google Pay (UPI)');
+    document.getElementById('gpay-screen').classList.remove('show');
+    document.getElementById('paid-via-row').style.display = '';
+    document.getElementById('via-detail').textContent = '· UPI · ' + UPI_ID;
+    document.getElementById('thankyou').classList.add('show');
+  }
+
+  /* fill receipt data */
+  function showReceipt(methodLabel) {
+    document.getElementById('r-name').textContent    = _reg.name;
+    document.getElementById('r-college').textContent = _reg.college;
+    document.getElementById('r-course').textContent  = _reg.course;
+    document.getElementById('r-game').textContent    = _reg.game;
+    document.getElementById('r-date').textContent    = nowStr();
+    document.getElementById('r-method').textContent  = methodLabel;
+    document.getElementById('r-amount').textContent  = '₹ ' + _reg.fee.toLocaleString();
+    document.getElementById('r-txn').textContent     = genTxn();
+  }
+
+  /* go back */
+  function goBack() {
+    document.getElementById('gpay-screen').classList.remove('show');
+    document.getElementById('gpay-waiting').classList.remove('show');
+    document.getElementById('reg-form').style.display = '';
+  }
+
+  /* full reset */
+  document.getElementById('btn-reset').addEventListener('click', function() {
+    document.getElementById('reg-form').reset();
+    document.getElementById('reg-form').style.display = '';
+    document.getElementById('gpay-screen').classList.remove('show');
+    document.getElementById('gpay-waiting').classList.remove('show');
+    document.getElementById('thankyou').classList.remove('show');
+    document.getElementById('paid-via-row').style.display = '';
+    ['f-name','f-college','f-course','f-game','f-payment'].forEach(id =>
+      document.getElementById(id).classList.remove('error'));
+  });
+</script>
+</body>
+</html>
